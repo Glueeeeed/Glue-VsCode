@@ -43,7 +43,7 @@
         },
         {
           "name": "keyword.other.glue",
-          "match": "\\b(func)\\b"
+          "match": "\\b(func, externo, import, shout)\\b"
         }
       ]
     },
@@ -67,7 +67,7 @@
       "patterns": [
         {
           "name": "support.function.builtin.glue",
-          "match": "\\b(shout|shin|random|toInt|toDouble|toFloat)\\b"
+          "match": "\\b(shin|random|toInt|toDouble|toFloat|equals)\\b"
         },
         {
           "name": "entity.name.function.glue",

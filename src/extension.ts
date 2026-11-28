@@ -32,12 +32,13 @@ export function activate(context: vscode.ExtensionContext) {
 				{ label: 'shout', kind: vscode.CompletionItemKind.Function, insertText: 'shout(${1:message});' },
 				{ label: 'shin', kind: vscode.CompletionItemKind.Function, insertText: 'shin();' },
 				{ label: 'random', kind: vscode.CompletionItemKind.Function, insertText: 'random(${1:min}, ${2:max});' },
+				{ label: 'equals', kind: vscode.CompletionItemKind.Method, insertText: 'equals(${1:str1}, ${2:str2});)'}
 			];
 
 			const methods = [
 				{ label: 'toInt', kind: vscode.CompletionItemKind.Method, insertText: 'toInt()' },
 				{ label: 'toString', kind: vscode.CompletionItemKind.Method, insertText: 'toString()' },
-				{ label: 'toFloat', kind: vscode.CompletionItemKind.Method, insertText: 'toFloat()' },
+				{ label: 'toFloat', kind: vscode.CompletionItemKind.Method, insertText: 'toFloat()'},
 			];
 
 			for (const kw of keywords) {

@@ -3,7 +3,7 @@
   "displayName": "glue-language-support",
   "description": "Add support to Glue language (code completion, highlighting code  and simple syntax check)",
   "publisher": "Glueeed",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "engines": {
     "vscode": "^1.75.0"
   },
