@@ -39,11 +39,11 @@
       "patterns": [
         {
           "name": "keyword.control.glue",
-          "match": "\\b(if|else|while|return|sigue|fin|sino)\\b"
+          "match": "\\b(if|else|while|return|sigue|fin|sino|externo|import)\\b"
         },
         {
           "name": "keyword.other.glue",
-          "match": "\\b(func, externo, import, shout)\\b"
+          "match": "\\b(func, externo, import)\\b"
         }
       ]
     },
@@ -51,7 +51,7 @@
       "patterns": [
         {
           "name": "storage.type.glue",
-          "match": "\\b(int|byte|small|long|boolean|bool|double|string|void|float)\\b"
+          "match": "\\b(int|byte|small|long|boolean|bool|double|string|void|float|<|>)\\b"
         }
       ]
     },
@@ -59,7 +59,7 @@
       "patterns": [
         {
           "name": "constant.language.boolean.glue",
-          "match": "\\b(true|false|sticky|const|nulo)\\b"
+          "match": "\\b(true|false|sticky|const|nulo|shout|NuloPtr|Ptr)\\b"
         }
       ]
     },
@@ -67,7 +67,7 @@
       "patterns": [
         {
           "name": "support.function.builtin.glue",
-          "match": "\\b(shin|random|toInt|toDouble|toFloat|equals)\\b"
+          "match": "\\b(shin|random|toInt|toDouble|toFloat|equals|isNulo|noNulo|free|getReason|abortar|isNumeric)\\b"
         },
         {
           "name": "entity.name.function.glue",
