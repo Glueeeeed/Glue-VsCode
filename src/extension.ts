@@ -1,70 +1,196 @@
 import * as vscode from 'vscode';
 
+interface CompletionDefinition {
+	label: string;
+	kind: vscode.CompletionItemKind;
+	insertText: string;
+	detail: string;
+}
+
+class GlueSnippetString extends vscode.SnippetString {
+	constructor(value: string) {
+		super(value);
+	}
+
+	toString(): string {
+		return this.value;
+	}
+}
+
+const completionDefinitions: CompletionDefinition[] = [
+	{ label: 'int', kind: vscode.CompletionItemKind.Keyword, insertText: 'int ${1:variableName} = ${2:0};', detail: 'Variable declaration' },
+	{ label: 'byte', kind: vscode.CompletionItemKind.Keyword, insertText: 'byte ${1:variableName} = ${2:0};', detail: 'Variable declaration' },
+	{ label: 'small', kind: vscode.CompletionItemKind.Keyword, insertText: 'small ${1:variableName} = ${2:0};', detail: 'Variable declaration' },
+	{ label: 'long', kind: vscode.CompletionItemKind.Keyword, insertText: 'long ${1:variableName} = ${2:0};', detail: 'Variable declaration' },
+	{ label: 'huge', kind: vscode.CompletionItemKind.Keyword, insertText: 'huge ${1:variableName} = ${2:0};', detail: 'Variable declaration' },
+	{ label: 'float', kind: vscode.CompletionItemKind.Keyword, insertText: 'float ${1:variableName} = ${2:0.0}f;', detail: 'Variable declaration' },
+	{ label: 'double', kind: vscode.CompletionItemKind.Keyword, insertText: 'double ${1:variableName} = ${2:0.0};', detail: 'Variable declaration' },
+	{ label: 'bool', kind: vscode.CompletionItemKind.Keyword, insertText: 'bool ${1:variableName} = ${2:true};', detail: 'Variable declaration' },
+	{ label: 'boolean', kind: vscode.CompletionItemKind.Keyword, insertText: 'boolean ${1:variableName} = ${2:true};', detail: 'Variable declaration' },
+	{ label: 'string', kind: vscode.CompletionItemKind.Keyword, insertText: 'string ${1:variableName} = "${2:value}";', detail: 'Variable declaration' },
+	{ label: 'byte?', kind: vscode.CompletionItemKind.TypeParameter, insertText: 'byte? ${1:variableName} = nulo;', detail: 'Nullable byte declaration' },
+	{ label: 'small?', kind: vscode.CompletionItemKind.TypeParameter, insertText: 'small? ${1:variableName} = nulo;', detail: 'Nullable small declaration' },
+	{ label: 'int?', kind: vscode.CompletionItemKind.TypeParameter, insertText: 'int? ${1:variableName} = nulo;', detail: 'Nullable int declaration' },
+	{ label: 'long?', kind: vscode.CompletionItemKind.TypeParameter, insertText: 'long? ${1:variableName} = nulo;', detail: 'Nullable long declaration' },
+	{ label: 'huge?', kind: vscode.CompletionItemKind.TypeParameter, insertText: 'huge? ${1:variableName} = nulo;', detail: 'Nullable huge declaration' },
+	{ label: 'float?', kind: vscode.CompletionItemKind.TypeParameter, insertText: 'float? ${1:variableName} = nulo;', detail: 'Nullable float declaration' },
+	{ label: 'double?', kind: vscode.CompletionItemKind.TypeParameter, insertText: 'double? ${1:variableName} = nulo;', detail: 'Nullable double declaration' },
+	{ label: 'string?', kind: vscode.CompletionItemKind.TypeParameter, insertText: 'string? ${1:variableName} = nulo;', detail: 'Nullable string declaration' },
+	{ label: 'Ptr', kind: vscode.CompletionItemKind.Class, insertText: 'Ptr<${1:int}> ${2:pointerName} = &${3:value};', detail: 'Non-nullable pointer type' },
+	{ label: 'NuloPtr', kind: vscode.CompletionItemKind.Class, insertText: 'NuloPtr<${1:int}> ${2:pointerName} = nulo;', detail: 'Nullable pointer type' },
+	{ label: 'array', kind: vscode.CompletionItemKind.Snippet, insertText: 'int[${1:3}] ${2:values} = {${3:0}};', detail: 'Fixed-size array declaration' },
+	{ label: 'true', kind: vscode.CompletionItemKind.Constant, insertText: 'true', detail: 'Boolean literal' },
+	{ label: 'false', kind: vscode.CompletionItemKind.Constant, insertText: 'false', detail: 'Boolean literal' },
+	{ label: 'nulo', kind: vscode.CompletionItemKind.Constant, insertText: 'nulo', detail: 'Null literal' },
+	{ label: 'const', kind: vscode.CompletionItemKind.Keyword, insertText: 'const ${1:int} ${2:variableName} = ${3:value};', detail: 'Immutable variable declaration' },
+	{ label: 'sticky', kind: vscode.CompletionItemKind.Keyword, insertText: 'sticky ${1:int} ${2:variableName} = ${3:value};', detail: 'Single-reassignment variable declaration' },
+	{ label: 'func', kind: vscode.CompletionItemKind.Keyword, insertText: 'func ${1:int} ${2:functionName}(${3}) {\n\t$0\n}', detail: 'Function declaration' },
+	{ label: 'if', kind: vscode.CompletionItemKind.Keyword, insertText: 'if (${1:condition}) {\n\t$0\n}', detail: 'Conditional block' },
+	{ label: 'else', kind: vscode.CompletionItemKind.Keyword, insertText: 'else {\n\t$0\n}', detail: 'Alternative branch' },
+	{ label: 'while', kind: vscode.CompletionItemKind.Keyword, insertText: 'while (${1:condition}) {\n\t$0\n}', detail: 'Loop block' },
+	{ label: 'import', kind: vscode.CompletionItemKind.Keyword, insertText: 'import ${1:core};', detail: 'Import a Glue module' },
+	{ label: 'externo', kind: vscode.CompletionItemKind.Keyword, insertText: 'externo func ${1:int} ${2:functionName}(${3});', detail: 'External function declaration' },
+	{ label: 'privado', kind: vscode.CompletionItemKind.Keyword, insertText: 'privado func ${1:int} ${2:functionName}(${3}) {\n\t$0\n}', detail: 'Private function declaration' },
+	{ label: 'return', kind: vscode.CompletionItemKind.Keyword, insertText: 'return ${1:value};', detail: 'Return from a function' },
+	{ label: 'sigue', kind: vscode.CompletionItemKind.Keyword, insertText: 'sigue;', detail: 'Continue statement' },
+	{ label: 'fin', kind: vscode.CompletionItemKind.Keyword, insertText: 'fin;', detail: 'Loop exit statement' },
+	{ label: 'sino', kind: vscode.CompletionItemKind.Keyword, insertText: 'sino', detail: 'Alternative branch keyword' },
+	{ label: 'shout', kind: vscode.CompletionItemKind.Function, insertText: 'shout(${1:value});', detail: 'Built-in output function' },
+	{ label: 'shin', kind: vscode.CompletionItemKind.Function, insertText: 'shin()', detail: 'Built-in input function' },
+	{ label: 'random', kind: vscode.CompletionItemKind.Function, insertText: 'random(${1:min}, ${2:max})', detail: 'Built-in random number function' },
+	{ label: 'equals', kind: vscode.CompletionItemKind.Function, insertText: 'equals(${1:str1}, ${2:str2});', detail: 'Core library function' },
+	{ label: 'isNumeric', kind: vscode.CompletionItemKind.Function, insertText: 'isNumeric(${1:value})', detail: 'Core library function' },
+	{ label: 'toInt', kind: vscode.CompletionItemKind.Function, insertText: 'toInt(${1:value})', detail: 'Core library function' },
+	{ label: 'toDouble', kind: vscode.CompletionItemKind.Function, insertText: 'toDouble(${1:value})', detail: 'Core library function' },
+	{ label: 'toFloat', kind: vscode.CompletionItemKind.Function, insertText: 'toFloat(${1:value})', detail: 'Core library function' },
+	{ label: 'isNulo', kind: vscode.CompletionItemKind.Function, insertText: 'isNulo(${1:value})', detail: 'Core library function' },
+	{ label: 'noNulo', kind: vscode.CompletionItemKind.Function, insertText: 'noNulo(${1:value})', detail: 'Core library function' },
+	{ label: 'getReason', kind: vscode.CompletionItemKind.Function, insertText: 'getReason(${1:value})', detail: 'Core library function' },
+	{ label: 'abortar', kind: vscode.CompletionItemKind.Function, insertText: 'abortar(${1:message});', detail: 'Core library function' },
+	{ label: 'free', kind: vscode.CompletionItemKind.Function, insertText: 'free(${1:pointer});', detail: 'Built-in memory release function' },
+];
+
+function maskCommentsAndStrings(text: string): string {
+	const characters = [...text];
+	let state: 'code' | 'lineComment' | 'blockComment' | 'string' = 'code';
+
+	for (let index = 0; index < characters.length; index++) {
+		const current = characters[index];
+		const next = characters[index + 1];
+
+		if (state === 'lineComment') {
+			if (current === '\n') {
+				state = 'code';
+			} else {
+				characters[index] = ' ';
+			}
+			continue;
+		}
+
+		if (state === 'blockComment') {
+			if (current === 'g' && next === '*' && characters[index + 2] === '/') {
+				characters[index] = ' ';
+				characters[index + 1] = ' ';
+				characters[index + 2] = ' ';
+				state = 'code';
+				index += 2;
+			} else if (current !== '\n') {
+				characters[index] = ' ';
+			}
+			continue;
+		}
+
+		if (state === 'string') {
+			if (current === '\\') {
+				characters[index] = ' ';
+				if (next !== undefined && next !== '\n') {
+					characters[index + 1] = ' ';
+					index++;
+				}
+			} else if (current === '"') {
+				characters[index] = ' ';
+				state = 'code';
+			} else if (current !== '\n') {
+				characters[index] = ' ';
+			}
+			continue;
+		}
+
+		if (current === '/' && next === '/') {
+			characters[index] = ' ';
+			characters[index + 1] = ' ';
+			state = 'lineComment';
+			index++;
+		} else if (current === '/' && next === '*' && characters[index + 2] === 'g') {
+			characters[index] = ' ';
+			characters[index + 1] = ' ';
+			characters[index + 2] = ' ';
+			state = 'blockComment';
+			index += 2;
+		} else if (current === '"') {
+			characters[index] = ' ';
+			state = 'string';
+		}
+	}
+
+	return characters.join('');
+}
+
+export function createCompletionItems(document: vscode.TextDocument): vscode.CompletionItem[] {
+	const items = completionDefinitions.map(definition => {
+		const item = new vscode.CompletionItem(definition.label, definition.kind);
+		item.insertText = new GlueSnippetString(definition.insertText);
+		item.detail = definition.detail;
+		return item;
+	});
+	const existingLabels = new Set(items.map(item => item.label));
+	const source = maskCommentsAndStrings(document.getText());
+
+	const functionPattern = /\b(?:privado\s+|externo\s+)?func\s+(?:(?:[A-Za-z_]\w*(?:\s*<[^>]+>)?\??)\s+)?([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
+	for (const match of source.matchAll(functionPattern)) {
+		const name = match[1];
+		if (existingLabels.has(name)) {
+			continue;
+		}
+
+		const parameters = match[2].trim()
+			? match[2].split(',').map(parameter => parameter.trim().match(/([A-Za-z_]\w*)\s*$/)?.[1]).filter((parameter): parameter is string => parameter !== undefined)
+			: [];
+		const argumentsSnippet = parameters.map((parameter, index) => `\u0024{${index + 1}:${parameter}}`).join(', ');
+		const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Function);
+		item.insertText = new GlueSnippetString(`${name}(${argumentsSnippet});`);
+		item.detail = 'User-defined function';
+		items.push(item);
+		existingLabels.add(name);
+	}
+
+	const variablePattern = /\b(?:(?:const|sticky)\s+)?(?:[A-Za-z_]\w*(?:\s*<[^>]+>)?\??(?:\s*\[\s*\d+\s*\])?)\s+([A-Za-z_]\w*)\s*=/g;
+	for (const match of source.matchAll(variablePattern)) {
+		const name = match[1];
+		if (existingLabels.has(name)) {
+			continue;
+		}
+
+		const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Variable);
+		item.insertText = name;
+		item.detail = 'Variable';
+		items.push(item);
+		existingLabels.add(name);
+	}
+
+	return items;
+}
+
 export function activate(context: vscode.ExtensionContext) {
 	const diagnosticCollection = vscode.languages.createDiagnosticCollection('glue');
 	context.subscriptions.push(diagnosticCollection);
 
 	// Code completion provider
 	const completionProvider = vscode.languages.registerCompletionItemProvider('glue', {
-		provideCompletionItems(_document: vscode.TextDocument, _position: vscode.Position) {
-			const items: vscode.CompletionItem[] = [];
-
-			const keywords = [
-				{ label: 'int', kind: vscode.CompletionItemKind.Keyword, insertText: 'int ${1:variableName} = ${2:value};' },
-				{ label: 'float', kind: vscode.CompletionItemKind.Keyword, insertText: 'float ${1:variableName} = ${2:value}f;' },
-				{ label: 'string', kind: vscode.CompletionItemKind.Keyword, insertText: 'string ${1:variableName} = ${2:value}f;' },
-				{ label: 'double', kind: vscode.CompletionItemKind.Keyword, insertText: 'double ${1:variableName} = ${2:value};' },
-				{ label: 'byte', kind: vscode.CompletionItemKind.Keyword, insertText: 'byte ${1:variableName} = ${2:value};' },
-				{ label: 'small', kind: vscode.CompletionItemKind.Keyword, insertText: 'small ${1:variableName} = ${2:value};' },
-				{ label: 'long', kind: vscode.CompletionItemKind.Keyword, insertText: 'long ${1:variableName} = ${2:value};' },
-				{ label: 'func', kind: vscode.CompletionItemKind.Keyword, insertText: 'func ${1:returnType} ${2:functionName}() {\n\t$0\n}' },
-				{ label: 'if', kind: vscode.CompletionItemKind.Keyword, insertText: 'if (${1:condition}) {\n\t$0\n}' },
-				{ label: 'while', kind: vscode.CompletionItemKind.Keyword, insertText: 'while (${1:condition}) {\n\t$0\n}' },
-				{ label: 'sticky', kind: vscode.CompletionItemKind.Keyword, insertText: 'sticky ${1:variableType}  ${2:variableName} = ${3:value};' },
-				{ label: 'const', kind: vscode.CompletionItemKind.Keyword, insertText: 'const ${1:variableType}  ${2:variableName} = ${3:value};' },
-				{ label: 'return', kind: vscode.CompletionItemKind.Keyword, insertText: 'return ${1:value};' },
-				{ label: 'sigue', kind: vscode.CompletionItemKind.Keyword, insertText: 'sigue;' },
-				{ label: 'fin', kind: vscode.CompletionItemKind.Keyword, insertText: 'fin;' },
-				{ label: 'sino', kind: vscode.CompletionItemKind.Keyword, insertText: 'sino' },
-			];
-
-			const functions = [
-				{ label: 'shout', kind: vscode.CompletionItemKind.Function, insertText: 'shout(${1:message});' },
-				{ label: 'shin', kind: vscode.CompletionItemKind.Function, insertText: 'shin();' },
-				{ label: 'random', kind: vscode.CompletionItemKind.Function, insertText: 'random(${1:min}, ${2:max});' },
-				{ label: 'equals', kind: vscode.CompletionItemKind.Method, insertText: 'equals(${1:str1}, ${2:str2});)'}
-			];
-
-			const methods = [
-				{ label: 'toInt', kind: vscode.CompletionItemKind.Method, insertText: 'toInt()' },
-				{ label: 'toString', kind: vscode.CompletionItemKind.Method, insertText: 'toString()' },
-				{ label: 'toFloat', kind: vscode.CompletionItemKind.Method, insertText: 'toFloat()'},
-			];
-
-			for (const kw of keywords) {
-				const item = new vscode.CompletionItem(kw.label, kw.kind);
-				item.insertText = new vscode.SnippetString(kw.insertText);
-				item.detail = 'Keyword';
-				items.push(item);
-			}
-
-			for (const fn of functions) {
-				const item = new vscode.CompletionItem(fn.label, fn.kind);
-				item.insertText = new vscode.SnippetString(fn.insertText);
-				item.detail = 'Built-in function';
-				items.push(item);
-			}
-
-			for (const m of methods) {
-				const item = new vscode.CompletionItem(m.label, m.kind);
-				item.insertText = new vscode.SnippetString(m.insertText);
-				item.detail = 'Method';
-				items.push(item);
-			}
-
-			return items;
+		provideCompletionItems(document: vscode.TextDocument) {
+			return createCompletionItems(document);
 		}
-	}, '.', ' ', '(', 'f');
+	}, '.', ' ', '(', ',');
 
 	context.subscriptions.push(completionProvider);
 
