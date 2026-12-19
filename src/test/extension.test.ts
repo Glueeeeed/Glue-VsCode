@@ -24,6 +24,14 @@ suite('Extension Test Suite', () => {
 		assert.ok(items.some(item => item.label === 'array'));
 	});
 
+	test('suggests for and while loops with an incrementing counter', async () => {
+		const document = await vscode.workspace.openTextDocument({ language: 'glue', content: '' });
+		const items = createCompletionItems(document);
+
+		assert.strictEqual(items.find(item => item.label === 'for')?.insertText?.toString(), 'for (int i = 0; i < ${1:10}; ) {\n\ti = i + 1;\n\t$0\n}');
+		assert.strictEqual(items.find(item => item.label === 'while')?.insertText?.toString(), 'int i = 0;\nwhile (i < ${1:10}) {\n\ti = i + 1;\n\t$0\n}');
+	});
+
 	test('suggests user-defined functions and variables but ignores comments and strings', async () => {
 		const document = await vscode.workspace.openTextDocument({
 			language: 'glue',

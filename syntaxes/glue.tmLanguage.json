@@ -57,7 +57,7 @@
       "patterns": [
         {
           "name": "storage.type.glue",
-          "match": "\\b(byte|small|int|long|huge|boolean|bool|double|string|void|float|Ptr|NuloPtr)\\b"
+          "match": "\\b(byte|small|int|long|huge|boolean|bool|double|string|void|float|Ptr|NuloPtr|OwnedPtr)\\b"
         }
       ]
     },
@@ -77,7 +77,7 @@
       "patterns": [
         {
           "name": "support.function.builtin.glue",
-          "match": "\\b(shout|shin|random|toInt|toDouble|toFloat|equals|isNulo|noNulo|free|getReason|abortar|isNumeric)\\b"
+          "match": "\\b(shout|shin|random|toInt|toDouble|toFloat|equals|isNulo|noNulo|free|getReason|abortar|isNumeric|move|alloc|capacity)\\b"
         },
         {
           "name": "entity.name.function.glue",

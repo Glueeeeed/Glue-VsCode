@@ -19,6 +19,9 @@ class GlueSnippetString extends vscode.SnippetString {
 
 const completionDefinitions: CompletionDefinition[] = [
 	{ label: 'int', kind: vscode.CompletionItemKind.Keyword, insertText: 'int ${1:variableName} = ${2:0};', detail: 'Variable declaration' },
+	{ label: 'alloc', kind: vscode.CompletionItemKind.Function, insertText: 'alloc<${1:type}>(${2:size});', detail: 'Allocation memory' },
+	{ label: 'move', kind: vscode.CompletionItemKind.Function, insertText: 'move(${1:ownedPtr});', detail: 'Move Ownership' },
+	{ label: 'capacity', kind: vscode.CompletionItemKind.Function, insertText: 'capacity(${1:ownedPtr});', detail: 'Capacity Allocated Memory' },
 	{ label: 'byte', kind: vscode.CompletionItemKind.Keyword, insertText: 'byte ${1:variableName} = ${2:0};', detail: 'Variable declaration' },
 	{ label: 'small', kind: vscode.CompletionItemKind.Keyword, insertText: 'small ${1:variableName} = ${2:0};', detail: 'Variable declaration' },
 	{ label: 'long', kind: vscode.CompletionItemKind.Keyword, insertText: 'long ${1:variableName} = ${2:0};', detail: 'Variable declaration' },
@@ -45,9 +48,11 @@ const completionDefinitions: CompletionDefinition[] = [
 	{ label: 'const', kind: vscode.CompletionItemKind.Keyword, insertText: 'const ${1:int} ${2:variableName} = ${3:value};', detail: 'Immutable variable declaration' },
 	{ label: 'sticky', kind: vscode.CompletionItemKind.Keyword, insertText: 'sticky ${1:int} ${2:variableName} = ${3:value};', detail: 'Single-reassignment variable declaration' },
 	{ label: 'func', kind: vscode.CompletionItemKind.Keyword, insertText: 'func ${1:int} ${2:functionName}(${3}) {\n\t$0\n}', detail: 'Function declaration' },
+	{ label: 'fm', kind: vscode.CompletionItemKind.Keyword, insertText: 'func ${1:int} ${2:main}(${3}) {\n\t return 0; $0\n}', detail: 'Function main' },
 	{ label: 'if', kind: vscode.CompletionItemKind.Keyword, insertText: 'if (${1:condition}) {\n\t$0\n}', detail: 'Conditional block' },
 	{ label: 'else', kind: vscode.CompletionItemKind.Keyword, insertText: 'else {\n\t$0\n}', detail: 'Alternative branch' },
-	{ label: 'while', kind: vscode.CompletionItemKind.Keyword, insertText: 'while (${1:condition}) {\n\t$0\n}', detail: 'Loop block' },
+	{ label: 'for', kind: vscode.CompletionItemKind.Keyword, insertText: 'int i = 0;\nwhile (i < ${1:10}) {\n\ti = i + 1;\n\t$0\n}', detail:  'Loop with counter' },
+	{ label: 'while', kind: vscode.CompletionItemKind.Keyword, insertText: 'int i = 0;\nwhile (i < ${1:10}) {\n\ti = i + 1;\n\t$0\n}', detail: 'Loop with counter' },
 	{ label: 'import', kind: vscode.CompletionItemKind.Keyword, insertText: 'import ${1:core};', detail: 'Import a Glue module' },
 	{ label: 'externo', kind: vscode.CompletionItemKind.Keyword, insertText: 'externo func ${1:int} ${2:functionName}(${3});', detail: 'External function declaration' },
 	{ label: 'privado', kind: vscode.CompletionItemKind.Keyword, insertText: 'privado func ${1:int} ${2:functionName}(${3}) {\n\t$0\n}', detail: 'Private function declaration' },
@@ -67,7 +72,6 @@ const completionDefinitions: CompletionDefinition[] = [
 	{ label: 'noNulo', kind: vscode.CompletionItemKind.Function, insertText: 'noNulo(${1:value})', detail: 'Core library function' },
 	{ label: 'getReason', kind: vscode.CompletionItemKind.Function, insertText: 'getReason(${1:value})', detail: 'Core library function' },
 	{ label: 'abortar', kind: vscode.CompletionItemKind.Function, insertText: 'abortar(${1:message});', detail: 'Core library function' },
-	{ label: 'free', kind: vscode.CompletionItemKind.Function, insertText: 'free(${1:pointer});', detail: 'Built-in memory release function' },
 ];
 
 function maskCommentsAndStrings(text: string): string {
